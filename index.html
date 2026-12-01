@@ -577,6 +577,7 @@ try { if (localStorage.getItem("sb-hzzmzpsjuovijtananmf-auth-token")) document.g
       <span id="status"><span class="dot"></span>데이터 불러오는 중</span>
       <button class="btn" id="login" type="button">로그인</button>
       <button class="btn" id="my-open" type="button" aria-pressed="false">My Page</button>
+      <button class="btn primary compact" id="lounge-open" type="button" hidden>라운지</button>
       <button class="btn primary compact" id="sub-open" type="button">구독하기</button>
     </div>
   </header>
@@ -1090,8 +1091,12 @@ function authErrText(err) {
 }
 function setAuthMsg(text, error) { auth.msg = text || ""; auth.msgError = !!error; }
 // 첫 화면 보이기/숨기기. 로그인 모듈을 못 불러오면 앱을 막지 않음.
+// 처음 로그인한 회원(이름이 아직 없음)은 앱에 들어가기 전에 이름을 한 번만 받는다. 이후 로그인은 이메일만.
+// 프로필을 못 읽으면(테이블 없음 등) 막지 않는다.
+const userName = () => auth.profile?.display_name || auth.user?.user_metadata?.display_name || "";
+const needName = () => !!(auth.user && auth.profile && !userName());
 function updateGate() {
-  const show = !!sb && !auth.user;
+  const show = !!sb && (!auth.user || needName());
   const g = $("#gate"), was = !g.hidden;
   g.hidden = !show;
   document.documentElement.classList.toggle("gated", show);
@@ -1101,6 +1106,19 @@ function renderGate() {
   if ($("#gate").hidden) return;
   const msg = auth.msg ? `<p class="gate-msg ${auth.msgError ? "error" : ""}" role="status">${escHtml(auth.msg)}</p>` : "";
   const dis = auth.busy ? "disabled" : "";
+  if (needName()) {
+    $("#gate-body").innerHTML = `
+      <p class="gate-label">반갑습니다! 이름을 알려주세요</p>
+      <p class="gate-lead"><b>${escHtml(auth.user.email || "")}</b> 계정으로 처음 오셨네요.</p>
+      <form id="gate-name-form" style="display:grid;gap:14px">
+        <input class="gate-input" id="gate-name" type="text" autocomplete="name" required maxlength="30" placeholder="이름" aria-label="이름" ${dis}>
+        <p class="gate-note">처음 한 번만 입력하면 됩니다. 다음부터는 이메일만으로 로그인합니다.</p>
+        ${msg}
+        <button class="gate-btn" type="submit" ${dis}>${auth.busy ? "저장 중…" : "시작하기"}</button>
+      </form>
+      <div class="gate-links"><button type="button" id="gate-signout" ${dis}>다른 계정으로 로그인</button></div>`;
+    return;
+  }
   // 비밀번호 로그인: 스토어 심사 담당자처럼 메일 인증을 받을 수 없는 계정용 (계정은 Supabase 대시보드에서 관리자가 만든다)
   if (auth.step === "pw") {
     $("#gate-body").innerHTML = `
@@ -1165,7 +1183,7 @@ function closeAuth() { auth.delAsk = false; $("#auth-modal").hidden = true; docu
 function renderLoginBtn() {
   const b = $("#login");
   if (!auth.user) { b.textContent = "로그인"; b.removeAttribute("title"); return; }
-  b.textContent = auth.profile?.display_name || (auth.user.email || "").split("@")[0] || "내 계정";
+  b.textContent = userName() || (auth.user.email || "").split("@")[0] || "내 계정";
   b.title = "내 계정";
 }
 // 내 계정 창 (로그인한 뒤에만 열림)
@@ -1176,6 +1194,7 @@ function renderAuth() {
   $("#auth-title").textContent = "내 계정";
   $("#auth-body").innerHTML = `
     <dl class="acct">
+      <dt>이름</dt><dd>${escHtml(userName() || "–")}</dd>
       <dt>이메일</dt><dd>${escHtml(auth.user.email || "")}</dd>
       <dt>구독 등급</dt><dd>${p ? escHtml(PLAN_NAME[p.plan] || p.plan) : "–"}</dd>
       ${p?.is_admin ? "<dt>권한</dt><dd>관리자</dd>" : ""}
@@ -1221,6 +1240,20 @@ async function verifyAuthCode() {
   const error = await authCall(() => sb.auth.verifyOtp({ email: auth.email, token: auth.code, type: "email" }));
   if (error) { setAuthMsg(authErrText(error), true); renderAuthUI(); $("#gate-code")?.focus(); }
 }
+// 이름은 두 곳에 저장: 로그인 계정 정보(user_metadata · Supabase Authentication → Users 의 Display name)와
+// profiles.display_name. 후자는 테이블 권한 때문에 실패할 수 있어 경고만 남기고, 화면은 전자로도 이름을 찾는다.
+async function saveName(name) {
+  const error = await authCall(async () => {
+    const r = await sb.auth.updateUser({ data: { display_name: name } });
+    if (r.error) return r;
+    const p = await sb.from("profiles").update({ display_name: name }).eq("id", auth.user.id);
+    if (p.error) console.warn(`이름을 profiles 에 저장하지 못했습니다: ${p.error.message}`);
+    return { error: null };
+  });
+  if (error) { setAuthMsg(authErrText(error), true); renderAuthUI(); return $("#gate-name")?.focus(); }
+  if (auth.profile) auth.profile.display_name = name;
+  updateGate(); renderAuthUI();
+}
 async function loadProfile() {
   const u = auth.user;
   if (u) {
@@ -1234,6 +1267,7 @@ async function loadProfile() {
       : data ? null : "회원 정보가 아직 만들어지지 않았습니다.";
     if (data) sb.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", u.id).then(() => {}, () => {});
   }
+  updateGate();
   applyAccount();
   applyCloudFavs();
 }
@@ -1242,6 +1276,7 @@ function applyAccount() {
   const p = auth.profile;
   let local = null; try { local = localStorage.getItem("md:plan"); } catch {}
   guruPlan = p && p.plan !== "free" ? p.plan : local;
+  updateLoungeBtn();
   adminByProfile = !!p?.is_admin;
   const was = adminOn; adminOn = adminByHash || adminByProfile;
   if (was !== adminOn) { applyAdmin(); if (currentPortFilings()) renderBuffett(); }
@@ -1264,6 +1299,7 @@ function initAuth() {
     if (e.target.closest("#gate-back")) { auth.step = "email"; setAuthMsg(""); renderGate(); return $("#gate-email")?.focus(); }
     if (e.target.closest("#gate-resend")) return sendAuthCode();
     if (e.target.closest("#gate-kakao")) return signInKakao();
+    if (e.target.closest("#gate-signout")) return authCall(() => sb.auth.signOut()).then(() => renderAuthUI());
   });
   $("#gate").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -1271,6 +1307,11 @@ function initAuth() {
     if (e.target.id === "gate-pw-form") {
       auth.email = $("#gate-pw-email").value.trim(); const password = $("#gate-pw").value;
       authCall(() => sb.auth.signInWithPassword({ email: auth.email, password })).then((error) => { if (error) { setAuthMsg(authErrText(error), true); renderAuthUI(); $("#gate-pw")?.focus(); } });
+      return;
+    }
+    if (e.target.id === "gate-name-form") {
+      const name = $("#gate-name").value.replace(/\s+/g, " ").trim();
+      if (name) saveName(name); else { setAuthMsg("이름을 입력해 주세요.", true); renderGate(); }
       return;
     }
     if (e.target.id === "gate-email-form") { auth.email = $("#gate-email").value.trim(); if (auth.email) sendAuthCode(); }
@@ -1818,6 +1859,12 @@ const PLAN_LABEL = { plus: "Plus", pro: "Pro", max: "Max" };
 const FEAT_PLAN = { common: "plus", gurus: "plus", lev: "max" };
 const featPlan = (k) => FEAT_PLAN[k] || "pro";
 const planRank = () => PLAN_RANK[guruPlan] || 0;
+// 구독 중이면 헤더의 구독하기 자리에 라운지 바로가기를 둔다 (업그레이드는 라운지 잠금 카드·요금제 창에서 계속 가능)
+function updateLoungeBtn() {
+  const on = planRank() > 0, lb = document.getElementById("lounge-open"), sb2 = document.getElementById("sub-open");
+  if (lb) lb.hidden = !on;
+  if (sb2) sb2.hidden = on;
+}
 let planBilling = "month"; // 모달의 월간/연간 표시 상태
 const GURUS = [
   { id: "buffett", name: "워렌 버핏", org: "버크셔 해서웨이", filer: "버크셔", ready: true, desc: "가치투자의 레전드. 버크셔 해서웨이 13F를 바탕으로 연속으로 사 모으는 종목과 그 근거를 보여드립니다." },
@@ -1830,6 +1877,7 @@ const GURUS = [
   { id: "firsteagle", name: "퍼스트 이글", org: "퍼스트 이글 인베스트먼트", filer: "퍼스트 이글", ready: true, file: "firsteagle.json", desc: "금과 우량주를 함께 담는 글로벌 가치투자 명가. 하방을 지키는 운용으로 유명합니다." },
 ];
 let guruPlan = null; try { guruPlan = localStorage.getItem("md:plan"); } catch {}
+updateLoungeBtn();
 function openGuruModal() { $("#gu-modal").hidden = false; document.body.style.overflow = "hidden"; renderPlanMenu(); }
 function closeGuruModal() { $("#gu-modal").hidden = true; document.body.style.overflow = ""; }
 const won = (n) => n.toLocaleString("ko-KR") + "원";
@@ -2037,19 +2085,40 @@ function pricedBuyEvents(evs, g, ticker) {
 const pricedEvDate = (e) => String(e.to || e.from || e.filed || e.date || "").slice(0, 10);
 // 13F 추정치 rec { period, mid } 위에, 마지막 매수 분기 안이거나 그 뒤의 실제 단가 공시·뉴스를
 // 주식수 가중평균으로 얹는다 (같은 기간이면 추정보다 실제 체결가가 정확하다)
+const evMid = (e) => (e.priceHigh > e.priceLow ? (e.priceLow + e.priceHigh) / 2 : e.priceLow);
 function applyPricedEvents(rec, events) {
   const cutoff = rec ? quarterStart(rec.period) : "";
-  const newer = events.filter((e) => pricedEvDate(e) >= cutoff && pricedEvDate(e));
+  let newer = events.filter((e) => pricedEvDate(e) >= cutoff && pricedEvDate(e));
+  // 13F 분기말 뒤의 공시가 있으면 그게 가장 최근 매수다. 13F 분기 안의 실단가와 섞으면 최근 매수가가 흐려진다
+  // (BSP: 7월 IPO $29 와 10월 증자 $33 이 섞여 $30.30 이 되던 문제)
+  if (rec) { const after = newer.filter((e) => pricedEvDate(e) > rec.period); if (after.length) newer = after; }
   if (!newer.length) return rec;
   let sh = 0, cost = 0, sum = 0, lastDate = "";
   for (const e of newer) {
-    const mid = e.priceHigh > e.priceLow ? (e.priceLow + e.priceHigh) / 2 : e.priceLow;
+    const mid = evMid(e);
     sum += mid;
     if (e.shares > 0) { sh += e.shares; cost += mid * e.shares; }
     if (pricedEvDate(e) > lastDate) lastDate = pricedEvDate(e);
   }
   return { period: lastDate, mid: sh > 0 ? cost / sh : sum / newer.length, form4: true, shares: sh || null,
     evLabel: newer.some((e) => e.manual) ? "매입 공시·뉴스" : "Form 4" };
+}
+// 추정 평균단가 공용 로직 (My Page · Max 레전드 픽 따라가기 모두 이 함수만 쓴다)
+// 13F 매수 분기마다 늘린 주식수 중 그 분기 실단가 공시·뉴스로 확인된 물량은 실단가로, 나머지는 추정 단가(분기 최저가 +5%)로 센다
+// (알파벳 2분기: 2,454만 주 중 사모 매입 1,421만 주만 $351.81, 나머지 1,033만 주는 추정 단가).
+// 여기에 마지막 13F 분기말 뒤의 실단가 매수(아직 13F 에 안 잡힌 물량)를 더한다. stock 이 없으면 추정 단가 몫은 건너뛴다.
+function avgBuyCost(stock, buys, events, lastPeriod) {
+  const priced = events.filter((e) => e.shares > 0 && pricedEvDate(e));
+  let cost = 0, sh = 0;
+  for (const b of buys) {
+    const inQ = priced.filter((e) => pricedEvDate(e) >= quarterStart(b.period) && pricedEvDate(e) <= b.period);
+    const evSh = inQ.reduce((s, e) => s + e.shares, 0), evCost = inQ.reduce((s, e) => s + evMid(e) * e.shares, 0);
+    const est = stock ? quarterBuyEst(stock, b.period) : null;
+    if (evSh >= b.shares || (evSh > 0 && est == null)) { cost += (evCost / evSh) * b.shares; sh += b.shares; }
+    else if (est != null) { cost += evCost + est * (b.shares - evSh); sh += b.shares; }
+  }
+  for (const e of priced) if (pricedEvDate(e) > (lastPeriod || "")) { cost += evMid(e) * e.shares; sh += e.shares; }
+  return sh > 0 ? cost / sh : null;
 }
 // 대가별 정밀 계산: 매수 분기마다 추정 단가(분기 최저가 +5%) × 늘린 주식수 → 추정 평균단가와 최근 매수가.
 // 최근 매수가는 위 공용 로직으로 Form 4·수기 뉴스 실단가가 있으면 그것으로 대체된다.
@@ -2073,16 +2142,18 @@ async function guruFollowRows(g, f) {
     if (!buys.length) continue; // 데이터 범위 안에서 매수한 적이 없으면 따라갈 단가도 없다
     if (!h.ticker) { missing.push(h.name); continue; }
     let stock; try { stock = await loadStock(h.ticker); } catch { missing.push(h.ticker); continue; }
-    let cost = 0, sh = 0, recent = null;
-    for (const b of buys) { const mid = quarterBuyEst(stock, b.period); if (mid == null) continue; cost += mid * b.shares; sh += b.shares; recent = { period: b.period, mid }; }
-    if (!sh || !recent) { missing.push(h.ticker); continue; }
-    recent = applyPricedEvents(recent, pricedBuyEvents(evs, g, h.ticker)); // 실단가 공시·뉴스 우선 (My Page 와 동일)
+    let recent = null;
+    for (const b of buys) { const mid = quarterBuyEst(stock, b.period); if (mid != null) recent = { period: b.period, mid }; }
+    if (!recent) { missing.push(h.ticker); continue; }
+    const pev = pricedBuyEvents(evs, g, h.ticker);
+    const avg = avgBuyCost(stock, buys, pev, f.latest.period); // 공용 평균단가 (My Page 와 동일)
+    recent = applyPricedEvents(recent, pev); // 실단가 공시·뉴스 우선 (My Page 와 동일)
     const cur = idxPrice(h.ticker) ?? stock.quote?.price ?? null;
     const rel = cur != null ? cur / recent.mid - 1 : null;
     // 판단: 최근 매수가 아래면 매수 적정, +10% 이내면 매수 고려, 그 위는 관망
     // ('추천' 어휘는 유료 서비스의 투자판단 조언으로 읽힐 소지가 있어 쓰지 않는다 · 2026-11-05)
     const grade = rel == null ? -1 : rel <= 0 ? 2 : rel <= 0.1 ? 1 : 0;
-    rows.push({ h, nBuys: buys.length, avg: cost / sh, recent, cur, rel, grade });
+    rows.push({ h, nBuys: buys.length, avg, recent, cur, rel, grade });
   }
   rows.sort((a, b) => b.grade - a.grade || (a.rel ?? 9) - (b.rel ?? 9) || b.h.weight - a.h.weight);
   return { rows, missing };
@@ -3232,6 +3303,7 @@ $("#sc-buffett").addEventListener("click", openGuruModal);
 $("#sc-run").addEventListener("click", runStarterCalc);
 // 구독하기는 항상 요금제 선택 모달부터 (Max 구독 중이면 모달 안에 라운지 바로가기 표시)
 $("#sub-open").addEventListener("click", openGuruModal);
+$("#lounge-open").addEventListener("click", () => openMaxPage());
 $("#login").addEventListener("click", openAuth);
 $("#gu-close").addEventListener("click", closeGuruModal);
 $("#gu-modal").addEventListener("click", (e) => {
@@ -3244,6 +3316,7 @@ $("#gu-modal").addEventListener("click", (e) => {
   if (plan) {
     guruPlan = plan.dataset.plan;
     try { localStorage.setItem("md:plan", guruPlan); } catch {}
+    updateLoungeBtn();
     closeGuruModal(); state.guruSel = null;
     openMaxPage();
   }
@@ -3806,7 +3879,11 @@ function ensureFilings() {
   return filingsPromise;
 }
 // 분기별 변화·연속 매수 계산. 주식수가 2배 이상 뛰는데 평가액이 그만큼 안 늘면 액면분할로 본다.
+// 13F 스냅샷에 티커가 비어 오는 CUSIP 보정 (주로 신규 상장 해외 법인). 티커가 없으면 관심 종목·현재가와 이어지지 않아
+// 13F 에 들어 있어도 "13F 반영 전 신규 지분"으로 잘못 보인다 (2026-12-01 버크셔 3분기 Bending Spoons 2,069만 주 사례)
+const CUSIP_TICKER = { T19377109: "BSP" };
 function analyzeFilings(f) {
+  for (const q of f.quarters) for (const h of q.holdings) if (!h.ticker && CUSIP_TICKER[h.cusip]) h.ticker = CUSIP_TICKER[h.cusip];
   const qs = f.quarters.map((q) => ({ ...q, map: new Map(q.holdings.map((h) => [h.cusip, h])) }));
   qs.forEach((q, i) => {
     const prev = qs[i - 1];
@@ -4018,18 +4095,17 @@ async function myStockRows(stocks, cmpGurus) {
       const holdSym = h && idx.some((x) => x.symbol === h.ticker) ? h.ticker : (item ? sym : null);
       // 1) 13F: 마지막 매수 분기의 추정 단가(최저가 +5%) (대가가 실제로 든 클래스 예: GOOGL 의 주가 이력으로 계산)
       const buys = h?.cusip ? guruBuys(f, h) : [];
+      let stock = null;
       if (buys.length && holdSym) {
         try {
-          const stock = await loadStock(holdSym);
+          stock = await loadStock(holdSym);
           const last = buys[buys.length - 1];
           const mid = quarterBuyEst(stock, last.period);
           if (mid != null) rec = { period: last.period, mid };
-          // 추정 평균단가: 매수 분기마다 추정 단가 × 늘린 주식수의 가중평균 (Max 라운지 "매수 가격 따라가기" guruFollowRows 와 동일)
-          let cost = 0, sh = 0;
-          for (const b of buys) { const bm = quarterBuyEst(stock, b.period); if (bm == null) continue; cost += bm * b.shares; sh += b.shares; }
-          if (sh > 0) avg = cost / sh;
         } catch {}
       }
+      // 추정 평균단가: Max 라운지 "매수 가격 따라가기"와 같은 공용 로직 (avgBuyCost)
+      avg = avgBuyCost(stock, buys, f4, f.latest.period);
       // 2) 실단가 공시·뉴스 우선 — Max 라운지와 동일한 공용 로직 (applyPricedEvents)
       rec = applyPricedEvents(rec, f4);
       if (rec) {
