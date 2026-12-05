@@ -3538,6 +3538,14 @@ const hscrollDismissed = () => { try { return !!localStorage.getItem(HSCROLL_HIN
 function syncTableWrap(w) {
   const more = w.scrollWidth - w.clientWidth - w.scrollLeft > 6;
   const scrolled = w.scrollLeft > 4;
+  // 밀기 시작하면 회사명을 접는데(.scrolled), 그대로 두면 표 폭이 줄어 넘길 거리가 사라진다.
+  // 화면보다 조금만 넓은 표는 접히는 순간 화면에 다 들어가 스크롤이 0으로 튕겨 돌아가 아예 밀리지 않았다
+  // (레전드 상세 '꾸준히 사는 종목'·'포트폴리오 TOP 10'). 접기 전 폭을 최소 폭으로 잡아 두고, 처음으로 돌아오면 푼다.
+  const t = w.querySelector(":scope > table");
+  if (t) {
+    if (scrolled && !w.classList.contains("scrolled")) t.style.minWidth = `${t.offsetWidth}px`;
+    else if (!scrolled) t.style.minWidth = "";
+  }
   w.classList.toggle("more", more);
   w.classList.toggle("scrolled", scrolled);
   // 버튼은 페이드 마스크에 깎이지 않고 스크롤을 따라가지 않도록 스크롤 영역 밖 셸에 둔다
