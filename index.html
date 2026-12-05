@@ -849,7 +849,7 @@ try { if (localStorage.getItem("sb-hzzmzpsjuovijtananmf-auth-token")) document.g
     <div class="card">
       <div class="card-head"><h3>S&amp;P 500 전 종목 · 주요 ETF</h3><span class="small faint" id="stocks-status">목록 불러오는 중</span></div>
       <div class="stock-tools">
-        <input id="stock-search" type="search" placeholder="티커 또는 회사명 검색 (예: AAPL, Nvidia, TQQQ)" autocomplete="off">
+        <input id="stock-search" type="search" placeholder="종목 검색 (예: 코카콜라, 애플, 삼성전자, AAPL)" autocomplete="off">
       </div>
       <!-- 목록은 기본 접힘: 검색어를 입력하면 나타나고, 전체 목록은 버튼으로 펼친다 -->
       <div class="form-actions" style="margin-top:8px"><button class="chip" id="stock-list-toggle" type="button">전체 목록 보기 ▾</button></div>
@@ -3807,12 +3807,17 @@ function renderStockList() {
   const tg = $("#stock-list-toggle");
   tg.hidden = !!q;
   tg.textContent = state.stockListOpen ? "전체 목록 접기 ▴" : "전체 목록 보기 ▾";
-  if (!open) { $("#stock-count").textContent = ""; return; }
-  let items = idx.items.filter((x) => x.kind !== "coin" && (!q || x.symbol.toLowerCase().includes(q) || x.name.toLowerCase().includes(q)));
-  if (q) items.sort((a, b) => (a.symbol.toLowerCase().startsWith(q) ? 0 : 1) - (b.symbol.toLowerCase().startsWith(q) ? 0 : 1));
+  if (!open) { state.stockListKey = null; $("#stock-count").textContent = ""; return; }
+  // 같은 검색어로 다시 그리지 않는다: 글자 입력 뒤 결과를 탭하면 입력창 포커스가 빠지며 change 가 한 번 더 오는데,
+  // 그때 목록을 새로 그리면 손가락 아래 줄이 바뀌어 탭이 사라진다 (휴대폰에서 "눌러도 안 열림")
+  const key = q + "|" + idx.items.length + "|" + (idx.generatedAt || idx.asOf || "");
+  if (state.stockListKey === key && state.stockListIdx === idx) return;
+  state.stockListKey = key; state.stockListIdx = idx;
+  // 검색은 배당 대시보드와 같은 함수: 티커·영문 이름·한글 이름(코카콜라 등), 띄어쓰기·대소문자 무시
+  const items = q ? searchStocks(q, Infinity) : idx.items.filter((x) => x.kind !== "coin");
   const shown = items.slice(0, 200);
   const cls = (v) => v > 0 ? "pos" : v < 0 ? "neg" : "";
-  $("#stock-table tbody").innerHTML = shown.length ? shown.map((x) => `<tr data-sym="${x.symbol}" aria-selected="${x.symbol === state.stockSel}"><td class="sym">${x.symbol}</td><td class="name">${x.name}</td><td class="txt small faint">${x.sector}</td><td>${fmt.n(x.price)}</td><td class="${cls(x.changePercent)}">${x.changePercent == null ? "–" : fmt.signed(x.changePercent) + "%"}</td></tr>`).join("") : `<tr><td class="txt faint" colspan="5">검색 결과가 없습니다</td></tr>`;
+  $("#stock-table tbody").innerHTML = shown.length ? shown.map((x) => `<tr data-sym="${x.symbol}" aria-selected="${x.symbol === state.stockSel}"><td class="sym">${x.symbol}</td><td class="name">${KO_NAME[x.symbol] ? `${escHtml(KO_NAME[x.symbol])} <span class="faint">${x.name}</span>` : x.name}</td><td class="txt small faint">${x.sector}</td><td>${fmt.n(x.price)}</td><td class="${cls(x.changePercent)}">${x.changePercent == null ? "–" : fmt.signed(x.changePercent) + "%"}</td></tr>`).join("") : `<tr><td class="txt faint" colspan="5">검색 결과가 없습니다</td></tr>`;
   $("#stock-count").textContent = items.length > shown.length ? `${items.length}개 중 ${shown.length}개 표시. 검색어로 좁혀 보세요.` : `${items.length}개`;
 }
 async function selectStock(sym) {
