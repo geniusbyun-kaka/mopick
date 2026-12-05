@@ -124,6 +124,10 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 .fresh-badge{display:inline-block;padding:1px 7px;border-radius:999px;background:#F0625F;color:#fff;font-size:10.5px;font-weight:700;letter-spacing:.04em;white-space:nowrap}
 @media (max-width:640px){
   #login{padding:4px 9px;font-size:12px}
+  /* 모바일: 스냅샷 문구는 한 줄을 다 쓰고, 버튼(이름 · My Page · 라운지 · 업그레이드)은 다음 줄에 한 덩어리로 */
+  #status{flex-basis:100%}
+  .status{gap:8px}
+  .status .btn{padding:5px 10px;font-size:13px}
 }
 .tab.more-toggle{padding:14px 16px;font-size:14.5px;color:var(--ink-3)}
 .tabs-extra{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px}
@@ -343,6 +347,19 @@ td .nm{font-family:var(--font);color:var(--ink-3);font-size:12px;margin-left:6px
 .plan-cta{margin-top:auto;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 0;font-size:14px;font-weight:600;text-align:center}
 .plan-card:not(.hot) .plan-cta{background:var(--surface-2);color:var(--ink)}
 .plan-note{font-size:11.5px;color:var(--ink-3)}
+/* 업그레이드 모드: 지금 쓰는 요금제는 '이용 중', 아래 요금제는 흐리게, 잠긴 기능이 요구하는 요금제는 강조 */
+.plan-card.current{border-style:dashed;cursor:default}
+.plan-card.current:hover,.plan-card.lower:hover{border-color:var(--line);transform:none}
+.plan-card.current .plan-cta{background:transparent;color:var(--ink-3);border:1px solid var(--line)}
+.plan-card.lower{opacity:.45;cursor:default}
+.plan-card.lower .plan-cta{background:transparent;color:var(--ink-3)}
+.plan-card.current .plan-badge{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.plan-diff{font-size:12.5px;font-weight:600;color:var(--accent)}
+.upsell-box{border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--surface));border-radius:10px;padding:10px 14px;margin:10px 0 14px;font-size:14px;line-height:1.6}
+/* 요금제 창은 라운지(60)·종목 상세(70) 위에 떠야 한다. 아래에 깔리면 라운지 안 업그레이드 버튼이 먹통처럼 보인다 */
+#gu-modal{z-index:75}
+/* 헤더 업그레이드 버튼: 라운지(주 버튼) 옆의 보조 버튼, 강조색 테두리 */
+.btn.upg{border-color:var(--accent);color:var(--accent);font-weight:600;padding:6px 12px;font-size:13px}
 .gu-plan-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);vertical-align:2px;margin-left:8px}
 .modal-ov{position:fixed;inset:0;z-index:50;background:rgba(8,13,17,.55);overflow-y:auto;padding:24px 16px;display:flex;align-items:flex-start;justify-content:center;backdrop-filter:blur(2px)}
 .modal{background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);width:100%;max-width:780px;margin:3vh 0 24px;display:flex;flex-direction:column;max-height:calc(100vh - 60px)}
@@ -578,6 +595,7 @@ try { if (localStorage.getItem("sb-hzzmzpsjuovijtananmf-auth-token")) document.g
       <button class="btn" id="login" type="button">로그인</button>
       <button class="btn" id="my-open" type="button" aria-pressed="false">My Page</button>
       <button class="btn primary compact" id="lounge-open" type="button" hidden>라운지</button>
+      <button class="btn upg" id="upg-open" type="button" hidden>업그레이드</button>
       <button class="btn primary compact" id="sub-open" type="button">구독하기</button>
     </div>
   </header>
@@ -1275,7 +1293,10 @@ async function loadProfile() {
 function applyAccount() {
   const p = auth.profile;
   let local = null; try { local = localStorage.getItem("md:plan"); } catch {}
-  guruPlan = p && p.plan !== "free" ? p.plan : local;
+  // 계정 등급(관리자가 지정)과 이 기기에서 고른 등급 중 높은 쪽. 정식 출시 전에는 요금제 창에서 고른 업그레이드가
+  // 새로고침 뒤 계정 등급(예: Plus)으로 되돌아가지 않게 한다
+  const acct = p && p.plan !== "free" ? p.plan : null;
+  guruPlan = (PLAN_RANK[local] || 0) > (PLAN_RANK[acct] || 0) ? local : acct || local;
   updateLoungeBtn();
   adminByProfile = !!p?.is_admin;
   const was = adminOn; adminOn = adminByHash || adminByProfile;
@@ -1859,11 +1880,12 @@ const PLAN_LABEL = { plus: "Plus", pro: "Pro", max: "Max" };
 const FEAT_PLAN = { common: "plus", gurus: "plus", lev: "max" };
 const featPlan = (k) => FEAT_PLAN[k] || "pro";
 const planRank = () => PLAN_RANK[guruPlan] || 0;
-// 구독 중이면 헤더의 구독하기 자리에 라운지 바로가기를 둔다 (업그레이드는 라운지 잠금 카드·요금제 창에서 계속 가능)
+// 헤더 버튼: 미구독은 구독하기, Plus·Pro 는 라운지 + 업그레이드, Max 는 라운지만
 function updateLoungeBtn() {
-  const on = planRank() > 0, lb = document.getElementById("lounge-open"), sb2 = document.getElementById("sub-open");
-  if (lb) lb.hidden = !on;
-  if (sb2) sb2.hidden = on;
+  const r = planRank(), lb = document.getElementById("lounge-open"), sb2 = document.getElementById("sub-open"), ub = document.getElementById("upg-open");
+  if (lb) lb.hidden = !r;
+  if (sb2) sb2.hidden = !!r;
+  if (ub) ub.hidden = !(r >= 1 && r < PLAN_RANK.max);
 }
 let planBilling = "month"; // 모달의 월간/연간 표시 상태
 const GURUS = [
@@ -1878,29 +1900,53 @@ const GURUS = [
 ];
 let guruPlan = null; try { guruPlan = localStorage.getItem("md:plan"); } catch {}
 updateLoungeBtn();
-function openGuruModal() { $("#gu-modal").hidden = false; document.body.style.overflow = "hidden"; renderPlanMenu(); }
-function closeGuruModal() { $("#gu-modal").hidden = true; document.body.style.overflow = ""; }
+// focus: 잠긴 기능에서 열면 { need: "pro", feat: "기능 이름", key: "prices" } → 그 요금제를 강조하고, 고르면 그 기능으로 바로 간다.
+// 이벤트 리스너에 그대로 물려 있으면 Event 가 들어오므로 need 가 있을 때만 쓴다
+let planFocus = null;
+function openGuruModal(focus) { planFocus = focus && focus.need ? focus : null; $("#gu-modal").hidden = false; document.body.style.overflow = "hidden"; renderPlanMenu(); $("#gu-modal").scrollTop = 0; }
+function closeGuruModal() { $("#gu-modal").hidden = true; document.body.style.overflow = $("#max-page").hidden ? "" : "hidden"; }
+const lockedFocus = (btn) => ({ need: featPlan(btn.dataset.maxfeat), key: btn.dataset.maxfeat, feat: btn.querySelector(".t")?.textContent || "" });
 const won = (n) => n.toLocaleString("ko-KR") + "원";
 function renderPlanMenu() {
-  $("#gu-title").textContent = "구독 서비스";
+  const rank = planRank(), upgrade = rank >= 1 && rank < PLAN_RANK.max;
+  const cur = PLANS.find((p) => PLAN_RANK[p.id] === rank);
+  const focusId = planFocus && PLAN_RANK[planFocus.need] > rank ? planFocus.need : null;
+  $("#gu-title").textContent = upgrade ? "구독 업그레이드" : "구독 서비스";
   const yearly = planBilling === "year";
+  const monthOf = (p) => (yearly ? Math.round(p.month * (1 - YEAR_OFF)) : p.month);
+  const lead = upgrade
+    ? `<p class="desc">지금 <strong>${cur.name}</strong>을 이용 중입니다. 상위 요금제로 올리면 잠겨 있던 기능이 바로 열리고, 라운지에서 보던 화면 그대로 이어서 쓸 수 있습니다.</p>`
+    : `<p class="desc">투자 레전드들의 실제 매수를 따라가는 구독 서비스입니다. 어느 요금제를 선택해도 구독 라운지가 열리고, 요금제에 따라 사용할 수 있는 기능이 달라집니다.</p>`;
+  const focusBox = focusId ? `<div class="upsell-box">🔒 <strong>${escHtml(planFocus.feat || "이")}</strong> 기능은 <strong>${PLAN_LABEL[focusId]} 구독부터</strong> 이용할 수 있습니다. 아래에서 ${PLAN_LABEL[focusId]}를 고르면 바로 열립니다.</div>` : "";
+  const card = (p) => {
+    const r = PLAN_RANK[p.id];
+    const state = rank && r === rank ? "current" : rank && r < rank ? "lower" : "";
+    // 강조: 잠긴 기능이 요구하는 요금제 → 없으면 구독 중일 때는 바로 위 요금제, 미구독이면 기존 인기(Pro)
+    const hot = focusId ? p.id === focusId : rank ? r === rank + 1 : p.hot;
+    const badge = state === "current" ? '<span class="plan-badge">이용 중</span>' : hot ? `<span class="plan-badge">${focusId || rank ? "추천" : "인기"}</span>` : "";
+    const cta = state === "current" ? "현재 이용 중" : state === "lower" ? "하위 요금제" : rank ? `${PLAN_LABEL[p.id]}로 업그레이드` : `${p.name} 시작하기`;
+    const diff = rank && r > rank && cur ? `<span class="plan-diff">지금보다 월 +${won(monthOf(p) - monthOf(cur))}</span>` : "";
+    return `<button class="plan-card ${hot ? "hot" : ""} ${state}" type="button" data-plan="${p.id}" ${state ? "disabled" : ""}>
+      ${badge}
+      <span class="plan-name">${p.name}</span>
+      <span class="plan-price">${won(monthOf(p))}<small> / 월</small></span>
+      ${yearly ? `<span class="small faint">연 ${won(Math.round(p.month * 12 * (1 - YEAR_OFF)))} 일괄 결제 (정가 ${won(p.month * 12)})</span>` : `<span class="small faint">연간 결제 시 월 ${won(Math.round(p.month * (1 - YEAR_OFF)))} (15% 할인)</span>`}
+      ${diff}
+      <ul class="plan-feats">${p.feats.map((t) => `<li>${t}</li>`).join("")}</ul>
+      <span class="plan-cta">${cta}</span>
+      ${state ? "" : '<span class="plan-note">정식 출시 전까지 결제 없이 이용할 수 있습니다</span>'}
+    </button>`;
+  };
+  // 구독 중이면 올릴 수 있는 요금제를 앞에, 지금 쓰는 요금제·하위 요금제는 뒤에 (모바일 첫 화면에 업그레이드 카드가 보이게)
   $("#gu-body").innerHTML = `
-    <p class="desc">투자 레전드들의 실제 매수를 따라가는 구독 서비스입니다. 어느 요금제를 선택해도 구독 라운지가 열리고, 요금제에 따라 사용할 수 있는 기능이 달라집니다.</p>
+    ${lead}${focusBox}
     <div class="bill-toggle">
       <button class="chip" type="button" data-bill="month" aria-pressed="${!yearly}">월간 결제</button>
       <button class="chip" type="button" data-bill="year" aria-pressed="${yearly}">연간 결제 · 15% 할인</button>
     </div>
-    <div class="plan-grid">${PLANS.map((p) => `<button class="plan-card ${p.hot ? "hot" : ""}" type="button" data-plan="${p.id}">
-      ${p.hot ? '<span class="plan-badge">인기</span>' : ""}
-      <span class="plan-name">${p.name}</span>
-      <span class="plan-price">${won(yearly ? Math.round(p.month * (1 - YEAR_OFF)) : p.month)}<small> / 월</small></span>
-      ${yearly ? `<span class="small faint">연 ${won(Math.round(p.month * 12 * (1 - YEAR_OFF)))} 일괄 결제 (정가 ${won(p.month * 12)})</span>` : `<span class="small faint">연간 결제 시 월 ${won(Math.round(p.month * (1 - YEAR_OFF)))} (15% 할인)</span>`}
-      <ul class="plan-feats">${p.feats.map((t) => `<li>${t}</li>`).join("")}</ul>
-      <span class="plan-cta">${p.name} 시작하기</span>
-      <span class="plan-note">정식 출시 전까지 결제 없이 이용할 수 있습니다</span>
-    </button>`).join("")}</div>
+    <div class="plan-grid">${(rank ? [...PLANS].sort((a, b) => (PLAN_RANK[a.id] <= rank) - (PLAN_RANK[b.id] <= rank) || (PLAN_RANK[a.id] > rank ? PLAN_RANK[a.id] - PLAN_RANK[b.id] : PLAN_RANK[b.id] - PLAN_RANK[a.id])) : PLANS).map(card).join("")}</div>
     <p class="small faint" style="margin-top:14px">${LEGAL_NOTE} <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · <a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
-    ${planRank() ? `<div class="form-actions"><button class="btn primary" type="button" id="gu-max-lounge">이미 ${PLAN_LABEL[guruPlan]} 구독 중 · 라운지 바로가기 →</button></div>` : ""}`;
+    ${rank ? `<div class="form-actions"><button class="btn" type="button" id="gu-max-lounge">${$("#max-page").hidden ? `${PLAN_LABEL[guruPlan]} 그대로 쓰기 · 라운지 바로가기 →` : `${PLAN_LABEL[guruPlan]} 그대로 쓰기 · 라운지로 돌아가기`}</button></div>` : ""}`;
 }
 const guruFilings = {};
 function ensureGuruFilings(g) {
@@ -3255,7 +3301,7 @@ $("#max-page").addEventListener("click", (e) => {
   if (feat) {
     const k = feat.dataset.maxfeat;
     // 요금제 등급이 기능의 최소 요금제(Plus=공통·연속 매수, Max=AI 레버리지, 나머지 Pro)보다 낮으면 구독 창을 띄운다
-    if (planRank() < PLAN_RANK[featPlan(k)]) return openGuruModal();
+    if (planRank() < PLAN_RANK[featPlan(k)]) return openGuruModal(lockedFocus(feat));
     return maxShow(k);
   }
   if (e.target.closest("#jk-run")) return runJokerCalc();
@@ -3304,21 +3350,27 @@ $("#sc-run").addEventListener("click", runStarterCalc);
 // 구독하기는 항상 요금제 선택 모달부터 (Max 구독 중이면 모달 안에 라운지 바로가기 표시)
 $("#sub-open").addEventListener("click", openGuruModal);
 $("#lounge-open").addEventListener("click", () => openMaxPage());
+$("#upg-open").addEventListener("click", () => openGuruModal());
 $("#login").addEventListener("click", openAuth);
 $("#gu-close").addEventListener("click", closeGuruModal);
 $("#gu-modal").addEventListener("click", (e) => {
   if (e.target === e.currentTarget) return closeGuruModal();
-  if (e.target.closest("#gu-max-lounge")) { closeGuruModal(); return openMaxPage(); }
+  if (e.target.closest("#gu-max-lounge")) { closeGuruModal(); return $("#max-page").hidden ? openMaxPage() : undefined; }
   const bill = e.target.closest("[data-bill]");
   if (bill) { planBilling = bill.dataset.bill; return renderPlanMenu(); }
   // 요금제 선택: Plus·Pro·Max 모두 라운지가 열린다 (요금제 등급에 맞는 기능만 사용 가능)
   const plan = e.target.closest("[data-plan]");
-  if (plan) {
+  if (plan && !plan.disabled) {
+    const focus = planFocus;
     guruPlan = plan.dataset.plan;
     try { localStorage.setItem("md:plan", guruPlan); } catch {}
     updateLoungeBtn();
     closeGuruModal(); state.guruSel = null;
-    openMaxPage();
+    // 잠긴 기능에서 업그레이드했으면 그 기능으로 바로 보낸다. 라운지가 이미 열려 있으면 히스토리를 쌓지 않고 화면만 바꾼다
+    const go = focus?.key && planRank() >= PLAN_RANK[featPlan(focus.key)] ? focus.key : null;
+    if ($("#max-page").hidden) openMaxPage();
+    if (go) maxShow(go); else if (!$("#max-page").hidden) renderMaxHome();
+    if (!$("#panel-my").hidden) renderMyPage(); // My Page 의 Pro 잠금도 바로 풀리게
   }
 });
 document.addEventListener("keydown", (e) => {
@@ -3486,6 +3538,14 @@ const hscrollDismissed = () => { try { return !!localStorage.getItem(HSCROLL_HIN
 function syncTableWrap(w) {
   const more = w.scrollWidth - w.clientWidth - w.scrollLeft > 6;
   const scrolled = w.scrollLeft > 4;
+  // 밀기 시작하면 회사명을 접는데(.scrolled), 그대로 두면 표 폭이 줄어 넘길 거리가 사라진다.
+  // 화면보다 조금만 넓은 표는 접히는 순간 화면에 다 들어가 스크롤이 0으로 튕겨 돌아가 아예 밀리지 않았다
+  // (레전드 상세 '꾸준히 사는 종목'·'포트폴리오 TOP 10'). 접기 전 폭을 최소 폭으로 잡아 두고, 처음으로 돌아오면 푼다.
+  const t = w.querySelector(":scope > table");
+  if (t) {
+    if (scrolled && !w.classList.contains("scrolled")) t.style.minWidth = `${t.offsetWidth}px`;
+    else if (!scrolled) t.style.minWidth = "";
+  }
   w.classList.toggle("more", more);
   w.classList.toggle("scrolled", scrolled);
   // 버튼은 페이드 마스크에 깎이지 않고 스크롤을 따라가지 않도록 스크롤 영역 밖 셸에 둔다
@@ -4370,7 +4430,7 @@ async function renderMyPage() {
 // 마이 페이지 안의 바로가기: 티커 → 종목 차트, data-mytab → 해당 탭
 $("#panel-my").addEventListener("click", (e) => {
   const mt = e.target.closest("[data-mytab]"); if (mt) return selectTab(mt.dataset.mytab);
-  if (e.target.closest("#my-pro-upsell")) return openGuruModal();
+  if (e.target.closest("#my-pro-upsell")) return openGuruModal({ need: "pro", feat: "관심 종목 레전드 판단·매수가 비교" });
   if (e.target.closest("#mypf-add")) return $("#mypf-rows").insertAdjacentHTML("beforeend", myPfRowHtml());
   const pd = e.target.closest("[data-mypf-del]"); if (pd) return pd.closest(".mypf-row").remove();
   if (e.target.closest("#mypf-save")) return saveMyPf();
