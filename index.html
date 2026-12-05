@@ -108,7 +108,7 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 @keyframes pulse{50%{opacity:.5}}
 
 /* tabs */
-.tabs{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:6px;padding:8px;border:1px solid var(--tab-line);border-radius:16px;margin-bottom:16px}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:6px;padding:8px;border:1px solid var(--tab-line);border-radius:16px;margin-bottom:16px}
 /* My Page 는 PC·모바일 모두 구독하기 옆 헤더 버튼. 열려 있는 동안은 눌린 상태로 표시 */
 #my-open{position:relative;font-weight:600;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 #my-open[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -117,6 +117,8 @@ header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:spac
 .news-dot{position:absolute;top:-4px;right:-5px;width:10px;height:10px;border-radius:50%;background:#F0625F;border:2px solid var(--surface)}
 .bottom-nav button{position:relative}
 .bottom-nav .news-dot{top:2px;right:calc(50% - 18px)}
+#tab-column{position:relative}
+.tabs .news-dot{top:7px;right:7px}
 .fresh-card{border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
 .fresh-item{display:flex;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:14px;line-height:1.55}
 .fresh-item:last-child{border-bottom:0}
@@ -571,7 +573,40 @@ footer{margin-top:28px;font-size:13px;color:var(--ink-3);line-height:1.6}
   /* 핸드폰에서도 탭 글씨가 또렷이 보이도록 데스크톱과 거의 같은 크기를 유지 */
   .tabs .tab{font-size:15.5px;padding:13px 0}
   .tabs .tab.more-toggle{font-size:13.5px;padding:13px 10px}
+  .tab-long{display:none} /* 휴대폰: "레전드 포트폴리오" → "레전드" (하단 탭바와 같은 이름) */
 }
+/* 칼럼 */
+.col-head p{margin:6px 0 0}
+.col-card{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin:0 0 12px;font:inherit;color:inherit;cursor:pointer}
+.col-card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.col-card h4{font-size:17.5px;line-height:1.45;margin:8px 0 6px;color:var(--ink)}
+.col-card p{font-size:14.5px;line-height:1.65;margin:0;color:var(--ink-2)}
+.col-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px;color:var(--ink-3)}
+.col-badge{display:inline-block;font-size:11px;font-weight:700;line-height:1.5;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2)}
+.col-badge.new{background:#F0625F;color:#fff}
+.col-badge.draft{background:#E9B949;color:#1a1a1a}
+.col-badge.lock{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+.col-back{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer}
+.col-article h2.col-title{font-size:23px;line-height:1.4;margin:10px 0 10px}
+.col-lead{font-size:16px;line-height:1.75;color:var(--ink-2);margin:0 0 6px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.col-body{margin-top:18px}
+.col-body h3{font-size:18.5px;line-height:1.45;margin:28px 0 10px}
+.col-body p{font-size:16px;line-height:1.85;margin:0 0 14px;color:var(--ink)}
+.col-body ul,.col-body ol{margin:0 0 14px;padding-left:22px}
+.col-body li{font-size:15.5px;line-height:1.75;margin:0 0 6px}
+.col-body blockquote{margin:0 0 16px;padding:6px 0 6px 14px;border-left:3px solid var(--accent);color:var(--ink-2)}
+.col-body blockquote p{margin:0;font-size:15.5px}
+.col-body .tablewrap{margin:0 0 16px}
+.col-body a{color:var(--accent)}
+.tk-chip{display:inline-block;font:inherit;font-size:.92em;font-weight:700;padding:0 6px;margin:0 1px;border-radius:6px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));background:color-mix(in srgb,var(--accent) 9%,var(--surface));color:var(--accent);cursor:pointer;line-height:1.5}
+.col-member{margin-top:24px;padding:4px 16px 2px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.col-member>.col-meta{margin-top:12px}
+.col-lock{position:relative;overflow:hidden;max-height:230px}
+.col-lock .col-blur{filter:blur(6px);user-select:none;pointer-events:none;opacity:.7}
+.col-lock-cta{position:absolute;inset:auto 0 0 0;padding:44px 12px 16px;text-align:center;background:linear-gradient(transparent,var(--surface) 55%)}
+.col-lock-cta p{margin:0 0 10px;font-size:14.5px;color:var(--ink)}
+.col-foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;line-height:1.7;color:var(--ink-3)}
+.col-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 @media (prefers-reduced-motion: reduce){.skeleton{animation:none}}
 </style>
 </head>
@@ -630,12 +665,13 @@ try { if (localStorage.getItem("sb-hzzmzpsjuovijtananmf-auth-token")) document.g
     <span class="strip-item" id="strip-fx"><span class="k">USD/KRW</span><span class="v num">–</span></span>
   </div>
 
-  <!-- 기본 탭 4개 + 더보기. 더보기를 누르면 아래 줄에 나머지 탭이 펼쳐진다 -->
+  <!-- 기본 탭 5개 + 더보기. 더보기를 누르면 아래 줄에 나머지 탭이 펼쳐진다 -->
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="intro" id="tab-intro">소개</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="starter" id="tab-starter">초보</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="news" id="tab-news">뉴스</button>
-    <button class="tab" role="tab" aria-selected="false" data-tab="buffett" id="tab-buffett">레전드 포트폴리오</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="column" id="tab-column">칼럼</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="buffett" id="tab-buffett">레전드<span class="tab-long"> 포트폴리오</span></button>
     <button class="tab more-toggle" type="button" id="tab-more" aria-expanded="false">더보기 ▾</button>
     <div class="tabs-extra" id="tabs-extra" hidden>
       <button class="tab" role="tab" aria-selected="false" data-tab="backtest" id="tab-backtest">백테스트</button>
@@ -650,6 +686,7 @@ try { if (localStorage.getItem("sb-hzzmzpsjuovijtananmf-auth-token")) document.g
   <nav class="bottom-nav" id="bottom-nav" aria-label="주요 화면 바로가기">
     <button type="button" data-bn="intro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg><span>홈</span></button>
     <button type="button" data-bn="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9.5h6M7 13h10M7 16.5h10"/></svg><span>뉴스</span></button>
+    <button type="button" data-bn="column"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h8"/><path d="M16.5 3.6a2.1 2.1 0 0 1 3 3L7.5 18.6 3.5 19.6l1-4Z"/></svg><span>칼럼</span></button>
     <button type="button" data-bn="buffett"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.5 5.3 5.5.7-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.5-.7Z"/></svg><span>레전드</span></button>
     <button type="button" data-bn="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.4 3.6-5 7-5s6.2 1.6 7 5"/></svg><span>My</span></button>
     <button type="button" data-bn="lounge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17 3 7l5 3.5L12 4l4 6.5L21 7l-1 10Z"/><path d="M4.5 20h15"/></svg><span>라운지</span></button>
@@ -703,11 +740,15 @@ try { if (localStorage.getItem("sb-hzzmzpsjuovijtananmf-auth-token")) document.g
   </section>
 
   <section class="panel" id="panel-news" role="tabpanel" hidden>
+    <div id="news-col-teaser"></div>
     <div class="card">
       <div class="card-head"><h3>오늘의 헤드라인 뉴스</h3><span class="small faint" id="news-status">불러오는 중</span></div>
     </div>
     <div id="news-list"></div>
   </section>
+
+  <!-- 칼럼: 매주 금요일 아침. 글은 columns/ 폴더 (columns/README.md 참고) -->
+  <section class="panel" id="panel-column" role="tabpanel" hidden><div id="col-root"><div class="card"><div class="empty">불러오는 중</div></div></div></section>
 
   <!-- 초보 -->
   <section class="panel" id="panel-starter" role="tabpanel" hidden>
@@ -1323,7 +1364,7 @@ function applyAccount() {
   updateLoungeBtn();
   adminByProfile = !!p?.is_admin;
   const was = adminOn; adminOn = adminByHash || adminByProfile;
-  if (was !== adminOn) { applyAdmin(); if (currentPortFilings()) renderBuffett(); }
+  if (was !== adminOn) { applyAdmin(); if (currentPortFilings()) renderBuffett(); if (state.columns) { updateColDot(); if (state.curTab === "column") renderColumnPanel(); } }
   renderAuthUI();
 }
 function initAuth() {
@@ -1833,6 +1874,182 @@ function ensureNews() {
   });
   return newsPromise;
 }
+// ── 모픽 칼럼 (매주 금요일 아침) ─────────────────────────────────
+// 글 목록·공개 설정은 columns/index.json, 본문은 columns/<id>.md 입니다. 쓰는 법은 columns/README.md.
+// status "draft" 이거나 publish 시각 전인 글은 관리자에게만 보입니다 (예약 공개).
+// 본문의 "=== 회원 전용 ===" 줄 아래는 plan 등급("plus" 등) 이상 구독자에게만 열립니다 (plan 이 null 이면 모두 공개).
+let colPromise = null;
+state.colBodies = {};
+function ensureColumns() {
+  if (!colPromise) colPromise = fetch(`columns/index.json?t=${Date.now()}`, { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then((j) => { state.columns = j; updateColDot(); return j; })
+    .catch((err) => { colPromise = null; throw err; });
+  return colPromise;
+}
+const colTime = (c) => new Date(c.publish || c.date || 0).getTime();
+function colState(c) { // live: 모두에게 공개 · draft/scheduled: 관리자만 · false: 숨김
+  if (c.status === "draft") return adminOn ? "draft" : false;
+  if (colTime(c) > Date.now()) return adminOn ? "scheduled" : false;
+  return "live";
+}
+const colList = () => (state.columns?.items || []).filter((c) => c.id && colState(c)).sort((a, b) => colTime(b) - colTime(a));
+const colLatestLive = () => colList().find((c) => colState(c) === "live") || null;
+const colKst = (t) => { const k = new Date(t + 9 * 3600e3); return { y: k.getUTCFullYear(), m: k.getUTCMonth() + 1, d: k.getUTCDate(), w: "일월화수목금토"[k.getUTCDay()] }; };
+const colDate = (c) => { const k = colKst(colTime(c)); return `${k.y}.${String(k.m).padStart(2, "0")}.${String(k.d).padStart(2, "0")} (${k.w})`; };
+function colNextFriday() { // 다음 금요일 아침 7시 (한국 시간)
+  const now = Date.now(), k = new Date(now + 9 * 3600e3);
+  let t = Date.UTC(k.getUTCFullYear(), k.getUTCMonth(), k.getUTCDate(), 7 - 9) + ((5 - k.getUTCDay() + 7) % 7) * 864e5;
+  if (t <= now) t += 7 * 864e5;
+  const n = colKst(t); return `${n.m}월 ${n.d}일 (금)`;
+}
+const colIsNew = (c) => colState(c) === "live" && Date.now() - colTime(c) < 7 * 864e5;
+function updateColDot() {
+  const c = colLatestLive(); let seen = null; try { seen = localStorage.getItem("md:colSeen"); } catch {}
+  const on = !!c && c.id !== seen;
+  for (const btn of [$("#tab-column"), document.querySelector('.bottom-nav [data-bn="column"]')]) {
+    if (!btn) continue;
+    const dot = btn.querySelector(".news-dot");
+    if (on && !dot) btn.insertAdjacentHTML("beforeend", '<span class="news-dot" aria-hidden="true"></span>');
+    if (!on && dot) dot.remove();
+  }
+}
+function markColSeen() { const c = colLatestLive(); if (!c) return; try { localStorage.setItem("md:colSeen", c.id); } catch {} updateColDot(); }
+// 본문 문법: 빈 줄로 문단 · "### 소제목" · "- 목록" · "1. 번호" · "> 인용" · "| 표 |" · **굵게** · [[티커]] · [글](https://주소)
+function colInline(t) {
+  return escHtml(t)
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[\[([A-Za-z0-9.\-]{1,12})\]\]/g, (m, k) => { k = k.toUpperCase(); return `<button type="button" class="tk-chip" data-col-tk="${k}">${k}</button>`; })
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+}
+function colTable(rows) {
+  const cells = (r) => r.replace(/^\|/, "").replace(/\|$/, "").split("|").map((x) => x.trim());
+  const data = rows.filter((r) => !/^\|[\s:|-]+$/.test(r));
+  const [head, ...body] = data.map(cells);
+  const isNum = (x) => /^[+\-−~]?\s*(약\s*)?[$₩]?[\d,.]+/.test(x);
+  return `<div class="tablewrap"><table><thead><tr>${head.map((h, i) => `<th${i ? "" : ' class="txt"'}>${colInline(h)}</th>`).join("")}</tr></thead><tbody>${body.map((r) => `<tr>${r.map((x, i) => `<td${i && isNum(x) ? "" : ' class="txt"'}>${colInline(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+}
+function colMd(src) {
+  let out = "", para = [], list = null, quote = [], table = [];
+  const flush = () => {
+    if (para.length) { out += `<p>${colInline(para.join(" "))}</p>`; para = []; }
+    if (list) { out += `<${list.t}>${list.items.map((x) => `<li>${colInline(x)}</li>`).join("")}</${list.t}>`; list = null; }
+    if (quote.length) { out += `<blockquote><p>${colInline(quote.join(" "))}</p></blockquote>`; quote = []; }
+    if (table.length) { out += colTable(table); table = []; }
+  };
+  for (const raw of String(src || "").replace(/\r/g, "").split("\n")) {
+    const l = raw.trim(); let m;
+    if (!l || l.startsWith("<!--")) { flush(); continue; }
+    if ((m = l.match(/^#{1,4}\s+(.*)$/))) { flush(); out += `<h3>${colInline(m[1])}</h3>`; continue; }
+    if (l.startsWith("|")) { if (!table.length) flush(); table.push(l); continue; }
+    if ((m = l.match(/^[-*]\s+(.*)$/))) { if (list?.t !== "ul") { flush(); list = { t: "ul", items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = l.match(/^\d+[.)]\s+(.*)$/))) { if (list?.t !== "ol") { flush(); list = { t: "ol", items: [] }; } list.items.push(m[1]); continue; }
+    if ((m = l.match(/^>\s?(.*)$/))) { if (!quote.length) flush(); quote.push(m[1]); continue; }
+    if (list || quote.length || table.length) flush();
+    para.push(l);
+  }
+  flush();
+  return out;
+}
+const COL_MEMBER_SPLIT = /^\s*={3,}\s*회원\s*전용\s*={3,}\s*$/m;
+function loadColBody(c) {
+  if (state.colBodies[c.id] != null) return;
+  state.colBodies[c.id] = false; // 불러오는 중
+  fetch(`columns/${c.file || c.id + ".md"}?t=${Date.now()}`, { cache: "no-store" })
+    .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+    .then((t) => { state.colBodies[c.id] = t; })
+    .catch((err) => { state.colBodies[c.id] = { error: err.message }; })
+    .then(() => { if (state.curTab === "column" && state.colOpen === c.id) renderColumnPanel(); });
+}
+function colBadges(c) {
+  const st = colState(c), b = [];
+  if (st === "draft") b.push('<span class="col-badge draft">초안 · 관리자만</span>');
+  if (st === "scheduled") b.push(`<span class="col-badge draft">예약 · ${colDate(c)} ${new Date(colTime(c)).toLocaleTimeString("ko-KR", { timeZone: "Asia/Seoul", hour: "numeric", minute: "2-digit" })} 공개</span>`);
+  if (colIsNew(c)) b.push('<span class="col-badge new">NEW</span>');
+  if (c.plan && PLAN_LABEL[c.plan]) b.push(`<span class="col-badge lock">결론 ${PLAN_LABEL[c.plan]}</span>`);
+  return b.join("");
+}
+function renderColTeaser() {
+  const el = $("#news-col-teaser"); if (!el) return;
+  const c = colLatestLive();
+  el.innerHTML = c ? `<button type="button" class="col-card fresh-card" data-col-go="${escHtml(c.id)}"><div class="col-meta"><span class="col-badge ${colIsNew(c) ? "new" : ""}">${colIsNew(c) ? "NEW" : "모픽 칼럼"}</span>이번 주 칼럼 · ${colDate(c)}</div><h4>${escHtml(c.title)}</h4><p>${escHtml(c.summary || "")}</p></button>` : "";
+}
+function renderColumnPanel() {
+  const root = $("#col-root"); if (!root) return;
+  if (!state.columns) { root.innerHTML = `<div class="card"><div class="empty">${colPromise ? "불러오는 중" : "칼럼을 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요."}</div></div>`; return; }
+  const list = colList();
+  const open = state.colOpen && list.find((c) => c.id === state.colOpen);
+  if (open) return renderColArticle(root, open);
+  state.colOpen = null;
+  const hidden = list.filter((c) => colState(c) !== "live").length;
+  root.innerHTML = `
+    <div class="card col-head">
+      <div class="card-head"><h3>모픽 칼럼</h3><span class="small faint">매주 금요일 아침 7시</span></div>
+      <p class="desc">레전드들의 공시와 이번 주 시장 소식을 사실대로 정리하고, 그래서 모픽은 어떻게 보는지 매주 금요일 아침에 전해드립니다.</p>
+      ${adminOn ? `<p class="small faint" style="margin-top:8px">관리자 화면: 초안·예약 글 ${hidden}개는 관리자에게만 보입니다. <a href="https://github.com/geniusbyun-kaka/mopick/tree/main/columns" target="_blank" rel="noopener">칼럼 쓰는 법 (columns 폴더)</a></p>` : ""}
+    </div>
+    ${list.map((c) => `<button type="button" class="col-card" data-col-open="${escHtml(c.id)}">
+      <div class="col-meta">${colDate(c)}${c.author ? ` · ${escHtml(c.author)}` : ""} ${colBadges(c)}</div>
+      <h4>${escHtml(c.title)}</h4>
+      <p>${escHtml(c.summary || "")}</p>
+      ${(c.tags || []).length ? `<div class="col-meta" style="margin-top:10px">${c.tags.map((t) => `<span>#${escHtml(t)}</span>`).join("")}</div>` : ""}
+    </button>`).join("") || `<div class="card"><div class="empty">첫 칼럼은 ${colNextFriday()} 아침 7시에 공개됩니다.</div></div>`}
+    ${list.length ? `<p class="small faint" style="margin:4px 2px 0">다음 칼럼은 ${colNextFriday()} 아침 7시에 올라옵니다.</p>` : ""}`;
+}
+function renderColArticle(root, c) {
+  const body = state.colBodies[c.id];
+  if (body == null) loadColBody(c);
+  let main;
+  if (typeof body === "string") {
+    const [free, member] = body.split(COL_MEMBER_SPLIT);
+    const need = member != null && c.plan && PLAN_RANK[c.plan] ? c.plan : null;
+    const locked = need && (adminOn ? state.colPreviewLock : planRank() < PLAN_RANK[need]);
+    let mem = "";
+    if (member != null) {
+      const inner = `<div class="col-body">${colMd(member)}</div>`;
+      mem = `<div class="col-member">
+        <div class="col-meta">${need ? `<span class="col-badge lock">${PLAN_LABEL[need]} 회원 전용</span>` : '<span class="col-badge lock">모픽의 시각</span>'}${need && adminOn ? ` <button type="button" class="col-back" style="font-size:12.5px" data-col-preview>${state.colPreviewLock ? "관리자 화면으로" : "잠금 화면 미리보기"}</button>` : ""}</div>
+        ${locked ? `<div class="col-lock"><div class="col-blur" aria-hidden="true">${inner}</div><div class="col-lock-cta"><p><strong>이 글의 결론</strong>은 ${PLAN_LABEL[need]} 구독부터 읽을 수 있습니다.</p><button type="button" class="btn primary" data-col-sub="${need}">${PLAN_LABEL[need]} 구독하고 이어 읽기</button></div></div>` : inner}
+      </div>`;
+    }
+    main = `<div class="col-body">${colMd(free)}</div>${mem}`;
+  } else if (body && body.error) main = `<div class="empty">본문을 불러오지 못했습니다 (${escHtml(body.error)})</div>`;
+  else main = `<div class="empty">본문 불러오는 중</div>`;
+  const words = typeof body === "string" ? Math.max(1, Math.round(body.replace(/\s+/g, "").length / 550)) : null;
+  root.innerHTML = `<div class="card col-article">
+    <button type="button" class="col-back" data-col-back>← 칼럼 목록</button>
+    <div class="col-meta" style="margin-top:12px">${colDate(c)}${c.author ? ` · ${escHtml(c.author)}` : ""}${words ? ` · ${words}분 읽기` : ""} ${colBadges(c)}</div>
+    <h2 class="col-title">${escHtml(c.title)}</h2>
+    ${c.summary ? `<p class="col-lead">${escHtml(c.summary)}</p>` : ""}
+    ${main}
+    ${(c.tickers || []).length ? `<div class="col-meta" style="margin-top:22px">이 글에 나온 종목 ${c.tickers.map((t) => `<button type="button" class="tk-chip" data-col-tk="${escHtml(t)}">${KO_NAME[t] ? escHtml(KO_NAME[t]) + " " : ""}${escHtml(t)}</button>`).join(" ")}</div>` : ""}
+    <div class="col-actions"><button type="button" class="btn primary" data-col-share>공유하기</button><button type="button" class="btn" data-col-back>목록으로</button></div>
+    <div class="col-foot">공개된 자료를 바탕으로 한 개인적인 의견이며 특정 종목의 매수·매도를 권하는 글이 아닙니다. 투자 판단과 책임은 본인에게 있습니다.<br>다음 칼럼은 ${colNextFriday()} 아침 7시에 올라옵니다.</div>
+  </div>`;
+}
+function openColumn(id) {
+  state.colOpen = id;
+  try { history.pushState({ tab: "column", col: id }, "", "#column"); } catch {}
+  renderColumnPanel(); window.scrollTo({ top: 0 });
+}
+$("#panel-column").addEventListener("click", (e) => {
+  const o = e.target.closest("[data-col-open]"); if (o) return openColumn(o.dataset.colOpen);
+  if (e.target.closest("[data-col-back]")) { if (history.state?.col) return history.back(); state.colOpen = null; renderColumnPanel(); return window.scrollTo({ top: 0 }); }
+  const tk = e.target.closest("[data-col-tk]"); if (tk) return gotoStock(tk.dataset.colTk);
+  if (e.target.closest("[data-col-preview]")) { state.colPreviewLock = !state.colPreviewLock; return renderColumnPanel(); }
+  const sub = e.target.closest("[data-col-sub]"); if (sub) return openGuruModal({ need: sub.dataset.colSub, feat: "칼럼의 결론", noun: "부분", stay: true });
+  const sh = e.target.closest("[data-col-share]");
+  if (sh) {
+    const c = colList().find((x) => x.id === state.colOpen); if (!c) return;
+    const url = `${location.origin}${location.pathname}#column/${encodeURIComponent(c.id)}`;
+    if (navigator.share) return navigator.share({ title: c.title, text: c.summary || "", url }).catch(() => {});
+    navigator.clipboard?.writeText(url).then(() => { sh.textContent = "링크를 복사했습니다"; setTimeout(() => { sh.textContent = "공유하기"; }, 2000); }).catch(() => prompt("링크를 복사하세요", url));
+  }
+});
+$("#news-col-teaser").addEventListener("click", (e) => {
+  const g = e.target.closest("[data-col-go]"); if (!g) return;
+  state.colOpenNext = g.dataset.colGo; selectTab("column"); window.scrollTo({ top: 0 });
+});
 const escHtml = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function renderNews() {
   const n = state.news; if (!n) return;
@@ -1940,7 +2157,7 @@ function renderPlanMenu() {
   const lead = upgrade
     ? `<p class="desc">지금 <strong>${cur.name}</strong>을 이용 중입니다. 상위 요금제로 올리면 잠겨 있던 기능이 바로 열리고, 라운지에서 보던 화면 그대로 이어서 쓸 수 있습니다.</p>`
     : `<p class="desc">투자 레전드들의 실제 매수를 따라가는 구독 서비스입니다. 어느 요금제를 선택해도 구독 라운지가 열리고, 요금제에 따라 사용할 수 있는 기능이 달라집니다.</p>`;
-  const focusBox = focusId ? `<div class="upsell-box">🔒 <strong>${escHtml(planFocus.feat || "이")}</strong> 기능은 <strong>${PLAN_LABEL[focusId]} 구독부터</strong> 이용할 수 있습니다. 아래에서 ${PLAN_LABEL[focusId]}를 고르면 바로 열립니다.</div>` : "";
+  const focusBox = focusId ? `<div class="upsell-box">🔒 <strong>${escHtml(planFocus.feat || "이")}</strong> ${planFocus.noun || "기능"}은 <strong>${PLAN_LABEL[focusId]} 구독부터</strong> 이용할 수 있습니다. 아래에서 ${PLAN_LABEL[focusId]}를 고르면 바로 열립니다.</div>` : "";
   const card = (p) => {
     const r = PLAN_RANK[p.id];
     const state = rank && r === rank ? "current" : rank && r < rank ? "lower" : "";
@@ -3125,7 +3342,7 @@ function diviPersist(list, qty) {
   diviCloudTimer = setTimeout(saveCloudFavs, 1200);
 }
 // 미국 종목의 한글 이름 (검색용). 한국 종목은 원래 이름이 한글이라 따로 필요 없다
-const KO_NAME = {"AAPL":"애플","MSFT":"마이크로소프트","GOOGL":"알파벳 구글","GOOG":"알파벳 구글 C","AMZN":"아마존","META":"메타 페이스북","NVDA":"엔비디아","TSLA":"테슬라","AVGO":"브로드컴","BRK-B":"버크셔 해서웨이","LLY":"일라이릴리","WMT":"월마트","JPM":"JP모건","V":"비자","MA":"마스터카드","ORCL":"오라클","XOM":"엑슨모빌","NFLX":"넷플릭스","COST":"코스트코","JNJ":"존슨앤드존슨","PG":"프록터앤드갬블 P&G","HD":"홈디포","ABBV":"애브비","BAC":"뱅크오브아메리카","KO":"코카콜라","PEP":"펩시코","CVX":"쉐브론","MRK":"머크","PFE":"화이자","UNH":"유나이티드헬스","CSCO":"시스코","IBM":"IBM 아이비엠","ABT":"애보트","MCD":"맥도날드","T":"AT&T 에이티앤티","VZ":"버라이즌","INTC":"인텔","AMD":"AMD","QCOM":"퀄컴","TXN":"텍사스인스트루먼트","MO":"알트리아","PM":"필립모리스","O":"리얼티인컴","MAIN":"메인스트리트캐피털","SCHD":"슈왑 미국배당 SCHD","JEPI":"JP모건 커버드콜 JEPI","JEPQ":"JP모건 나스닥 커버드콜 JEPQ","VOO":"뱅가드 S&P500","SPY":"SPDR S&P500","QQQ":"인베스코 나스닥100","VYM":"뱅가드 고배당","VIG":"뱅가드 배당성장","DGRO":"아이셰어즈 배당성장","DIA":"다우존스 ETF","VTI":"뱅가드 미국전체","QYLD":"나스닥 커버드콜 QYLD","TLT":"미국 장기국채 ETF","SPHD":"고배당 저변동 ETF","HDV":"아이셰어즈 고배당","NKE":"나이키","SBUX":"스타벅스","DIS":"디즈니","KHC":"크래프트하인즈","KR":"크로거","OXY":"옥시덴탈","CB":"처브","AXP":"아메리칸익스프레스 아멕스","MCO":"무디스","GS":"골드만삭스","MS":"모건스탠리","WFC":"웰스파고","C":"씨티그룹","SCHW":"찰스슈왑","BLK":"블랙록","UPS":"UPS 유피에스","CAT":"캐터필러","DE":"디어","MMM":"3M 쓰리엠","LMT":"록히드마틴","RTX":"RTX 레이시온","GE":"GE 제너럴일렉트릭","BA":"보잉","HON":"하니웰","LOW":"로우스","TGT":"타겟","CL":"콜게이트","KMB":"킴벌리클라크","GIS":"제너럴밀스","HSY":"허쉬","MDLZ":"몬델리즈","ADP":"ADP","TMO":"써모피셔","AMGN":"암젠","GILD":"길리어드","BMY":"브리스톨마이어스","CVS":"CVS","SO":"서던컴퍼니","DUK":"듀크에너지","NEE":"넥스트에라에너지","D":"도미니언에너지","EPD":"엔터프라이즈프로덕츠","ET":"에너지트랜스퍼","WPC":"WP케어리","PLD":"프로로지스","AMT":"아메리칸타워","SPG":"사이먼프로퍼티","ADBE":"어도비","CRM":"세일즈포스","PLTR":"팔란티어","TSM":"TSMC 대만반도체","MU":"마이크론","UBER":"우버","ABNB":"에어비앤비","PYPL":"페이팔","SOFI":"소파이","COIN":"코인베이스","SIRI":"시리우스XM","DAL":"델타항공","LEN":"레나","NYT":"뉴욕타임스","AON":"에이온","DPZ":"도미노피자","OKE":"원오크","VICI":"비씨아이 프로퍼티","DVN":"데본에너지","CMCSA":"컴캐스트","TROW":"티로우프라이스","ITW":"일리노이툴웍스","SWK":"스탠리블랙앤데커","ED":"콘솔리데이티드에디슨","XLK":"기술 섹터 ETF","SOXX":"반도체 ETF SOXX","SMH":"반도체 ETF SMH","TQQQ":"나스닥 3배 레버리지","GLD":"금 ETF","SLV":"은 ETF","BND":"뱅가드 채권","SPYD":"S&P500 고배당","NOBL":"배당귀족 ETF"};
+const KO_NAME = {"AAPL":"애플","MSFT":"마이크로소프트","GOOGL":"알파벳 구글","GOOG":"알파벳 구글 C","AMZN":"아마존","META":"메타 페이스북","NVDA":"엔비디아","TSLA":"테슬라","AVGO":"브로드컴","BRK-B":"버크셔 해서웨이","LLY":"일라이릴리","WMT":"월마트","JPM":"JP모건","V":"비자","MA":"마스터카드","ORCL":"오라클","XOM":"엑슨모빌","NFLX":"넷플릭스","COST":"코스트코","JNJ":"존슨앤드존슨","PG":"프록터앤드갬블 P&G","HD":"홈디포","ABBV":"애브비","BAC":"뱅크오브아메리카","KO":"코카콜라","PEP":"펩시코","CVX":"쉐브론","MRK":"머크","PFE":"화이자","UNH":"유나이티드헬스","CSCO":"시스코","IBM":"IBM 아이비엠","ABT":"애보트","MCD":"맥도날드","T":"AT&T 에이티앤티","VZ":"버라이즌","INTC":"인텔","AMD":"AMD","QCOM":"퀄컴","TXN":"텍사스인스트루먼트","MO":"알트리아","PM":"필립모리스","O":"리얼티인컴","MAIN":"메인스트리트캐피털","SCHD":"슈왑 미국배당 SCHD","JEPI":"JP모건 커버드콜 JEPI","JEPQ":"JP모건 나스닥 커버드콜 JEPQ","VOO":"뱅가드 S&P500","SPY":"SPDR S&P500","QQQ":"인베스코 나스닥100","VYM":"뱅가드 고배당","VIG":"뱅가드 배당성장","DGRO":"아이셰어즈 배당성장","DIA":"다우존스 ETF","VTI":"뱅가드 미국전체","QYLD":"나스닥 커버드콜 QYLD","TLT":"미국 장기국채 ETF","SPHD":"고배당 저변동 ETF","HDV":"아이셰어즈 고배당","NKE":"나이키","SBUX":"스타벅스","DIS":"디즈니","KHC":"크래프트하인즈","KR":"크로거","OXY":"옥시덴탈","CB":"처브","AXP":"아메리칸익스프레스 아멕스","MCO":"무디스","GS":"골드만삭스","MS":"모건스탠리","WFC":"웰스파고","C":"씨티그룹","SCHW":"찰스슈왑","BLK":"블랙록","UPS":"UPS 유피에스","CAT":"캐터필러","DE":"디어","MMM":"3M 쓰리엠","LMT":"록히드마틴","RTX":"RTX 레이시온","GE":"GE 제너럴일렉트릭","BA":"보잉","HON":"하니웰","LOW":"로우스","TGT":"타겟","CL":"콜게이트","KMB":"킴벌리클라크","GIS":"제너럴밀스","HSY":"허쉬","MDLZ":"몬델리즈","ADP":"ADP","TMO":"써모피셔","AMGN":"암젠","GILD":"길리어드","BMY":"브리스톨마이어스","CVS":"CVS","SO":"서던컴퍼니","DUK":"듀크에너지","NEE":"넥스트에라에너지","D":"도미니언에너지","EPD":"엔터프라이즈프로덕츠","ET":"에너지트랜스퍼","WPC":"WP케어리","PLD":"프로로지스","AMT":"아메리칸타워","SPG":"사이먼프로퍼티","ADBE":"어도비","CRM":"세일즈포스","PLTR":"팔란티어","TSM":"TSMC 대만반도체","MU":"마이크론","UBER":"우버","ABNB":"에어비앤비","PYPL":"페이팔","SOFI":"소파이","COIN":"코인베이스","SIRI":"시리우스XM","DAL":"델타항공","LEN":"레나","BSP":"벤딩스푼스","VRSN":"베리사인","COF":"캐피털원","NUE":"뉴코어","NYT":"뉴욕타임스","AON":"에이온","DPZ":"도미노피자","OKE":"원오크","VICI":"비씨아이 프로퍼티","DVN":"데본에너지","CMCSA":"컴캐스트","TROW":"티로우프라이스","ITW":"일리노이툴웍스","SWK":"스탠리블랙앤데커","ED":"콘솔리데이티드에디슨","XLK":"기술 섹터 ETF","SOXX":"반도체 ETF SOXX","SMH":"반도체 ETF SMH","TQQQ":"나스닥 3배 레버리지","GLD":"금 ETF","SLV":"은 ETF","BND":"뱅가드 채권","SPYD":"S&P500 고배당","NOBL":"배당귀족 ETF"};
 // 간단 검색: 띄어쓰기·대소문자 무시, 티커·영문 이름·한글 이름 어디로 찾아도 된다 (코인은 제외)
 function searchStocks(q, limit = 8) {
   const norm = (t) => String(t || "").toLowerCase().replace(/[\s.\-&,()]/g, "");
@@ -3478,6 +3695,7 @@ $("#gu-modal").addEventListener("click", (e) => {
     try { localStorage.setItem("md:plan", guruPlan); } catch {}
     updateLoungeBtn();
     closeGuruModal(); state.guruSel = null;
+    if (focus?.stay) { if (state.curTab === "column") renderColumnPanel(); return; }
     // 잠긴 기능에서 업그레이드했으면 그 기능으로 바로 보낸다. 라운지가 이미 열려 있으면 히스토리를 쌓지 않고 화면만 바꾼다
     const go = focus?.key && planRank() >= PLAN_RANK[featPlan(focus.key)] ? focus.key : null;
     if ($("#max-page").hidden) openMaxPage();
@@ -3520,14 +3738,15 @@ function selectTab(name, fromPop) {
   $$("#bottom-nav [data-bn]").forEach((b) => b.setAttribute("aria-current", String(b.dataset.bn === name)));
   if (EXTRA_TABS.includes(name) && $("#tabs-extra").hidden) toggleMoreTabs(true);
   // 투자 레전드(panel-gurus)는 탭이 아니라 Max 라운지 안에서 보여준다
-  ["intro", "starter", "buffett", "news", "backtest", "stocks", "dividend", "crypto", "my", "support"].forEach((p) => { $(`#panel-${p}`).hidden = p !== name; });
+  ["intro", "starter", "buffett", "news", "column", "backtest", "stocks", "dividend", "crypto", "my", "support"].forEach((p) => { $(`#panel-${p}`).hidden = p !== name; });
   $("#my-open").setAttribute("aria-pressed", String(name === "my"));
   if (name === "my") renderMyPage();
   if (name === "support") renderSupport();
   if (name === "dividend") ensureStockIndex().then(renderDividend).catch(() => {});
   if (name === "buffett") ensurePortfolio().catch(() => {});
   if (name === "starter") ensureLessons();
-  if (name === "news") ensureNews();
+  if (name === "news") { ensureNews(); ensureColumns().then(renderColTeaser).catch(() => {}); }
+  if (name === "column") { if (state.curTab !== "column" && !fromPop) state.colOpen = state.colOpenNext || null; state.colOpenNext = null; ensureColumns().then(() => { renderColumnPanel(); markColSeen(); }).catch(renderColumnPanel); renderColumnPanel(); }
   if (name === "crypto") { renderCoinTiles(); renderKimchi(); ensureStockIndex().then(renderCoinList).catch(() => {}); }
   try { localStorage.setItem("md:tab", name); } catch {}
   if (name === "backtest" && !state.history) { /* 일봉이 오면 initBacktestForm 이 채움 */ }
@@ -3553,6 +3772,7 @@ window.addEventListener("popstate", (e) => {
     return;
   }
   if (!$("#max-page").hidden) closeMaxPage();
+  if (state.curTab === "column" && e.state?.tab === "column") { state.colOpen = e.state.col || null; renderColumnPanel(); window.scrollTo({ top: 0 }); return; }
   const t = e.state?.tab || location.hash.slice(1);
   if (t && t !== state.curTab && TABS.includes(t)) selectTab(t, true);
 });
@@ -4752,16 +4972,21 @@ $$("#panel-intro strong").forEach((el, i) => el.classList.add(["mt-g", "mt-b", "
 const cachedLatest = cacheGet("md:latest"), cachedIntraday = cacheGet("md:intraday");
 if (cachedLatest) { state.latest = cachedLatest; state.intraday = cachedIntraday; renderQuotes(); }
 try { state.stockRange = localStorage.getItem("md:range") || "1Y"; const ss = localStorage.getItem("md:stock"); if (ss) state.stockSel = ss; } catch {}
-const TABS = ["intro", "starter", "buffett", "news", "backtest", "stocks", "dividend", "crypto", "my", "support"];
+const TABS = ["intro", "starter", "buffett", "news", "column", "backtest", "stocks", "dividend", "crypto", "my", "support"];
 let savedTab = "intro"; try { savedTab = localStorage.getItem("md:tab") || "intro"; } catch {}
 const hashTab = location.hash.slice(1);
-if (TABS.includes(hashTab)) savedTab = hashTab; // #stocks 처럼 해시로 열면 그 탭부터
+if (TABS.includes(hashTab)) savedTab = hashTab;
+if (hashTab.startsWith("column/")) { // 공유된 칼럼 링크 (#column/<id>)
+  savedTab = "column"; state.colOpenNext = decodeURIComponent(hashTab.slice(7));
+  try { history.replaceState({ tab: "column" }, "", "#column"); } catch {}
+} // #stocks 처럼 해시로 열면 그 탭부터
 if (!TABS.includes(savedTab)) savedTab = "intro";
 selectTab(savedTab);
 // 접속 직후에는 더보기 줄을 항상 접어 간단하게 보여준다 (마지막에 보던 탭은 그대로 열린 채,
 // 더보기를 누르거나 그 줄의 탭을 고르면 다시 펼쳐진다 · 2026-10-09 David 결정)
 toggleMoreTabs(false);
 loadAll().then(() => { if (!$("#panel-stocks").hidden && !state.cmpLast) runCompare(true); });
+ensureColumns().catch(() => {}); // 새 칼럼 붉은 점
 })();
 </script>
 </body>
